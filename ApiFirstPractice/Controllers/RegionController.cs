@@ -1,5 +1,6 @@
 ﻿using ApiFirstPractice.Data;
 using ApiFirstPractice.Model.Domain;
+using ApiFirstPractice.Model.DTO;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq;
@@ -20,9 +21,21 @@ namespace ApiFirstPractice.Controllers
         [HttpGet]
         public IActionResult GetAll()
         {
-            var regions = dbContext.Regions.ToList();
+            var regionsDomain = dbContext.Regions.ToList();
 
-            return Ok(regions);
+            var RegionDto= new List<RegionDTO>();
+            foreach (var regionDomain in regionsDomain)
+            {
+                RegionDto.Add(new RegionDTO
+                {
+                    ID = regionDomain.ID,
+                    Code = regionDomain.Code,
+                    Name = regionDomain.Name,
+                    RegionImageUrl = regionDomain.RegionImageUrl
+                });
+            }
+
+            return Ok(RegionDto);
 
 
 
@@ -33,30 +46,94 @@ namespace ApiFirstPractice.Controllers
 
         public IActionResult GetByID([FromRoute] Guid id)
         {
-            var regions= dbContext.Regions.FirstOrDefault(x => x.ID == id);
-            if (regions == null)
+            var regionsDomain= dbContext.Regions.FirstOrDefault(x => x.ID == id);
+            if (regionsDomain == null)
             {
                 return NotFound();
             }
-            return Ok(regions);
+            var regionDto = new RegionDTO
+            {
+                ID = regionsDomain.ID,
+                Code = regionsDomain.Code,
+                Name = regionsDomain.Name,
+                RegionImageUrl = regionsDomain.RegionImageUrl
+            };
+
+
+
+
+            return Ok(regionDto);
         }
         [HttpGet("GetByName/{Name}")]
         public IActionResult GetByName([FromRoute] string Name)
         {
-            var regions = dbContext.Regions.FirstOrDefault(x => x.Name == Name);
-            if (regions == null)
+            var regionsDomain = dbContext.Regions.FirstOrDefault(x => x.Name == Name);
+            if  (regionsDomain == null)
+            { 
                 return NotFound();
-            return Ok(regions);
+            }
+            var regionDto = new RegionDTO
+            {
+                ID = regionsDomain.ID,
+                Code = regionsDomain.Code,
+                Name = regionsDomain.Name,
+                RegionImageUrl = regionsDomain.RegionImageUrl
+            };
+
+
+
+
+            return Ok(regionDto);
         }
 
         [HttpGet("GetByCode/{Code}")]
         public IActionResult GetByCode([FromRoute] string Code)
         {
-            var regions = dbContext.Regions.FirstOrDefault(x => x.Code == Code);
-            if (regions == null)
+            var regionsDomain = dbContext.Regions.FirstOrDefault(x => x.Code == Code);
+            if (regionsDomain == null)
+            {
                 return NotFound();
-            return Ok(regions);
+            }
+            var regionDto = new RegionDTO
+            {
+                ID = regionsDomain.ID,
+                Code = regionsDomain.Code,
+                Name = regionsDomain.Name,
+                RegionImageUrl = regionsDomain.RegionImageUrl
+            };
+            return Ok(regionDto);
         }
+
+
+        [HttpPost]
+        public IActionResult Create([FromBody] AddRegionRequestDTO addRegionRequestDTO)
+        {
+            var regionDomain = new Region
+            {
+                
+                Code = addRegionRequestDTO.Code,
+                Name = addRegionRequestDTO.Name,
+                RegionImageUrl = addRegionRequestDTO.RegionImageUrl
+            };
+            dbContext.Regions.Add(regionDomain);
+            dbContext.SaveChanges();
+
+            var regionDto = new RegionDTO
+            {
+
+                ID = regionDomain.ID,
+                Code = regionDomain.Code,
+                Name = regionDomain.Name,
+                RegionImageUrl = regionDomain.RegionImageUrl
+            };
+
+
+
+            return CreatedAtAction(nameof(GetByID), new { id = regionDto.ID }, regionDto);
+        }
+
+
+       
 
 
 
